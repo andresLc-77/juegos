@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Quest Solver — Resuelve tus Misiones</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@400;600&family=Rajdhani:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style (1).css" />
+</head>
+<body>
+
+  <!-- Partículas de fondo -->
+  <div id="particles"></div>
+
+  <!-- Pantalla de inicio -->
+  <div id="screen-intro" class="screen active">
+    <div class="intro-content">
+      <div class="crest">⚔️</div>
+      <h1 class="game-title">Quest<br><span>Solver</span></h1>
+      <p class="subtitle">Tu guía de aventura para resolver problemas de la vida real</p>
+      <button class="btn-primary" id="btn-start">
+        <span class="btn-icon">▶</span> Comenzar Misión
+      </button>
+      <p class="hint-text">Tu problema = Tu misión. Nosotros te damos el mapa.</p>
+    </div>
+  </div>
+
+  <!-- Pantalla principal del juego -->
+  <div id="screen-game" class="screen">
+
+    <!-- HUD superior -->
+    <header class="hud">
+      <div class="hud-left">
+        <div class="hero-avatar" id="hero-avatar">🧙</div>
+        <div class="hero-info">
+          <span class="hero-name" id="hero-name">Aventurero</span>
+          <div class="xp-bar-wrap">
+            <div class="xp-bar" id="xp-bar" style="width: 0%"></div>
+          </div>
+          <span class="xp-label">XP: <span id="xp-val">0</span> / 100</span>
+        </div>
+      </div>
+      <div class="hud-center">
+        <span class="quest-badge" id="quest-status">Sin misión activa</span>
+      </div>
+      <div class="hud-right">
+        <div class="stat-pill">⚡ <span id="stat-energia">100</span></div>
+        <div class="stat-pill">🏆 <span id="stat-logros">0</span></div>
+        <button class="btn-reset" id="btn-reset" title="Nueva misión">↺</button>
+      </div>
+    </header>
+
+    <!-- Área central -->
+    <main class="game-main">
+
+      <!-- Panel izquierdo: entrada del problema -->
+      <section class="panel panel-left" id="panel-input">
+        <div class="panel-header">
+          <span class="panel-icon">📜</span>
+          <h2>Describe tu Misión</h2>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">¿Cuál es tu problema? <span class="req">*</span></label>
+          <textarea id="problem-input" class="game-textarea" placeholder="Ej: No sé cómo hablar con mi jefe sobre un aumento de sueldo..."></textarea>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Categoría de misión</label>
+          <div class="category-grid" id="category-grid">
+            <button class="cat-btn active" data-cat="trabajo">💼 Trabajo</button>
+            <button class="cat-btn" data-cat="relaciones">❤️ Relaciones</button>
+            <button class="cat-btn" data-cat="finanzas">💰 Finanzas</button>
+            <button class="cat-btn" data-cat="salud">🏃 Salud</button>
+            <button class="cat-btn" data-cat="estudio">📚 Estudio</button>
+            <button class="cat-btn" data-cat="personal">🎯 Personal</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Nivel de dificultad</label>
+          <div class="difficulty-row">
+            <button class="diff-btn active" data-diff="1">⭐ Fácil</button>
+            <button class="diff-btn" data-diff="2">⭐⭐ Medio</button>
+            <button class="diff-btn" data-diff="3">⭐⭐⭐ Épico</button>
+          </div>
+        </div>
+
+        <button class="btn-primary btn-full" id="btn-solve">
+          <span id="btn-solve-text">⚔️ Analizar Misión</span>
+        </button>
+      </section>
+
+      <!-- Panel central: resultado -->
+      <section class="panel panel-center" id="panel-result">
+        <div class="panel-header">
+          <span class="panel-icon">🗺️</span>
+          <h2>Mapa de Estrategia</h2>
+        </div>
+
+        <div id="result-placeholder" class="placeholder-area">
+          <div class="placeholder-icon">🔮</div>
+          <p>Describe tu misión y pulsa <strong>Analizar</strong> para recibir tu estrategia de héroe.</p>
+        </div>
+
+        <div id="result-content" class="result-content hidden">
+
+          <div class="quest-title-bar">
+            <span class="quest-label">MISIÓN ACTIVA</span>
+            <h3 id="result-quest-title">—</h3>
+          </div>
+
+          <div class="strategy-section">
+            <h4 class="section-title">🧠 Diagnóstico del Héroe</h4>
+            <p id="result-diagnosis" class="result-text"></p>
+          </div>
+
+          <div class="strategy-section">
+            <h4 class="section-title">⚔️ Pasos de Acción</h4>
+            <ol id="result-steps" class="steps-list"></ol>
+          </div>
+
+          <div class="strategy-section">
+            <h4 class="section-title">🛡️ Obstáculos a Prever</h4>
+            <ul id="result-obstacles" class="obstacle-list"></ul>
+          </div>
+
+          <div class="strategy-section">
+            <h4 class="section-title">✨ Habilidad Desbloqueada</h4>
+            <div id="result-skill" class="skill-card"></div>
+          </div>
+
+          <div class="result-actions">
+            <button class="btn-secondary" id="btn-save">💾 Guardar Misión</button>
+            <button class="btn-secondary" id="btn-share">📤 Compartir</button>
+            <button class="btn-primary" id="btn-complete">✅ Misión Completada</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Panel derecho: historial y logros -->
+      <section class="panel panel-right" id="panel-log">
+
+        <div class="panel-header">
+          <span class="panel-icon">📖</span>
+          <h2>Registro de Aventuras</h2>
+        </div>
+
+        <div id="log-empty" class="log-empty">
+          <p>Aún no hay misiones completadas.<br>¡Comienza tu aventura!</p>
+        </div>
+
+        <div id="log-list" class="log-list"></div>
+
+        <div class="achievements-section">
+          <h3 class="ach-title">🏅 Logros</h3>
+          <div class="achievements-grid" id="achievements-grid">
+            <div class="ach-badge locked" data-ach="first" title="Primera misión">🌱</div>
+            <div class="ach-badge locked" data-ach="three" title="3 misiones">🔥</div>
+            <div class="ach-badge locked" data-ach="five" title="5 misiones">⚡</div>
+            <div class="ach-badge locked" data-ach="epic" title="Misión épica">👑</div>
+            <div class="ach-badge locked" data-ach="diverse" title="3 categorías">🌈</div>
+            <div class="ach-badge locked" data-ach="ten" title="10 misiones">💎</div>
+          </div>
+        </div>
+
+      </section>
+
+    </main>
+
+  </div>
+
+  <!-- Modal de celebración -->
+  <div id="modal-complete" class="modal hidden">
+    <div class="modal-box">
+      <div class="modal-icon">🎉</div>
+      <h2>¡Misión Completada!</h2>
+      <p id="modal-msg">Has ganado XP y desbloqueado nuevas habilidades.</p>
+      <div class="modal-xp">+<span id="modal-xp-gain">25</span> XP</div>
+      <button class="btn-primary" id="modal-close">Continuar Aventura</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
